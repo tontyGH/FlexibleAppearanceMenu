@@ -6,10 +6,10 @@
     <SharedGUID>7c1c5d04-3108-447b-8ce6-9f5effa614ec</SharedGUID>
   </PropertyGroup>
   <PropertyGroup Label="Configuration">
-    <Import_RootNamespace>SharedSource</Import_RootNamespace>
+    <Import_RootNamespace>Source</Import_RootNamespace>
   </PropertyGroup>
   <ItemGroup>
     <Content Include="$(MSBuildThisFileDirectory)SharedItems.props" />
-    <Compile Include="$(MSBuildThisFileDirectory)\SharedSource\**\*.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)\Source\**\*.cs" />
   </ItemGroup>
 </Project>

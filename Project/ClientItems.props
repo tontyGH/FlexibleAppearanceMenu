@@ -3,19 +3,18 @@
     <TargetFramework>net8.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-    <DefineConstants>$(DefineConstants);CLIENT</DefineConstants>
     <BuildTarget>Client</BuildTarget>
     <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
   </PropertyGroup>
 
   <Import Project="..\BuildData.props" />
 
-  <Import Project="..\SharedProject\SharedProject.projitems" Label="Shared" />
-  <Import Project="..\SharedProject\SharedItems.props" />
+  <Import Project="..\Project\Project.projitems" Label="Shared" />
+  <Import Project="..\Project\SharedItems.props" />
 
   <PropertyGroup>
     <RootNamespace>$(ModName)</RootNamespace>
-    <AssemblyName>$(ModName)$(BuildTarget)</AssemblyName>
+    <AssemblyName>$(ModName)</AssemblyName>
   </PropertyGroup>
 
   <Target Name="CopyFiles" AfterTargets="Build">
@@ -25,7 +24,7 @@
       <FilesToCopy Include="$(TargetDir)$(TargetName).pdb" />
     </ItemGroup>
 
-    <Copy SourceFiles="@(FilesToCopy)" DestinationFolder="$(ModDeployDir)\$(ModName)\$(PlatformName)\$(BuildTarget)" />
+    <Copy SourceFiles="@(FilesToCopy)" DestinationFolder="$(ModDeployDir)\$(ModName)\$(PlatformName)" />
   </Target>
 
   <Import Project="..\CopyOtherFiles.props" />

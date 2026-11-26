@@ -1,4 +1,5 @@
 ﻿using System.Runtime.CompilerServices;
+using Barotrauma;
 using Barotrauma.Plugins;
 using HarmonyLib;
 using Microsoft.Xna.Framework;
@@ -16,25 +17,24 @@ public partial class FlexibleAppearanceMenu : IBarotraumaPlugin
     internal static IHarmonyProvider HarmonyProvider => _harmonyProvider ??= PluginServiceProvider.GetService<IHarmonyProvider>();
     internal static Harmony Harmony => HarmonyProvider.GetHarmony();
 
-    private partial void InitProjectSpecific();
-    private partial void DisposeProjectSpecific();
-
     public void Init()
     {
         DebugConsole.NewMessage("Plugin loaded", Color.Lime);
 
-        InitProjectSpecific();
+        AppearanceMenuHook.Init(this);
     }
 
-    public void OnContentLoaded()
-    {
-        
-    }
+    public void OnContentLoaded() {}
 
     public void Dispose() 
     { 
-        DebugConsole.NewMessage("Plugin unloaded", Color.Red);
+        AppearanceMenuHook.Dispose();
 
-        DisposeProjectSpecific(); 
+        DebugConsole.NewMessage("Plugin unloaded", Color.Red);
+    }
+
+    internal void BuildAppearanceMenu(CharacterInfo.AppearanceCustomizationMenu instance)
+    {
+        
     }
 }
