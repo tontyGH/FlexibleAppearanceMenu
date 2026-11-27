@@ -1,4 +1,4 @@
-using Barotrauma;
+﻿using Barotrauma;
 using Microsoft.Xna.Framework;
 
 internal static class UIBuilder
@@ -92,8 +92,21 @@ internal static class UIBuilder
         return dropdown;
     }
 
-    // public static GUIListBox HeadSelectionList(GUIComponent parent, GUIButton button, CharacterInfo info)
-    // {
-        
-    // }
+    public static GUIFrame ListCategory(Identifier labelTag, GUIComponent parent) {
+        var listCategoryRT = _buildCategoryBaseRT(labelTag, parent, width: 1f, height: 0.3f);
+        var labelProbably = listCategoryRT.Parent.Parent.GetChild(0);
+        labelProbably.Resize(new Vector2(1f, 0.25f));
+        listCategoryRT.Parent.Resize(new Vector2(1f, 0.75f));
+
+        var listCategoryContainer = new GUIListBox(listCategoryRT, true)
+            {AutoHideScrollBar = false, ScrollBarVisible = true};
+
+        return listCategoryContainer.Content;
+    }
+
+    public static GUIButton ListCategoryButton<T>(T data, GUIComponent parent) => 
+        new GUIButton(new(new Vector2(1.13f, 1f), parent.rectTransform, scaleBasis: ScaleBasis.BothHeight), style: "ListBoxElementSquare") 
+        {
+            UserData = data,
+        };
 }

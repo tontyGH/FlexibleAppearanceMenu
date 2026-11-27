@@ -1,11 +1,13 @@
-using Barotrauma;
+﻿using Barotrauma;
 using AppearanceCustomizationMenu = Barotrauma.CharacterInfo.AppearanceCustomizationMenu;
 using Microsoft.Xna.Framework;
 using System.Collections.Immutable;
+using FlexibleAppearanceMenu.MenuSettings;
 
 namespace FlexibleAppearanceMenu;
 public partial class FlexibleAppearanceMenu
-{ 
+{
+
     private void BuildAppearanceMenu(AppearanceCustomizationMenu instance)
     {
         GUIComponent parentComponent = instance.parentComponent;
@@ -24,7 +26,13 @@ public partial class FlexibleAppearanceMenu
             info.CreateIcon(rect);
         }
 
-        // TODO settings
+        foreach((Identifier identifier, CustomSetting setting) in _customSettings) {
+            setting.Build(identifier, content, () => {
+                instance.RecreateFrameContents();
+                info.RefreshHead();
+                instance.OnHeadSwitch(instance);
+            });
+        }
 
         GUIComponent menuCategory = UIBuilder.MenuCategory(info.Prefab.MenuCategoryVar, content);
 
