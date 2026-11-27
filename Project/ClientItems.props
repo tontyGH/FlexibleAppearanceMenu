@@ -1,4 +1,4 @@
-<Project>
+﻿<Project>
   <PropertyGroup>
     <TargetFramework>net8.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
@@ -16,6 +16,18 @@
     <RootNamespace>$(ModName)</RootNamespace>
     <AssemblyName>$(ModName)</AssemblyName>
   </PropertyGroup>
+
+    <!-- ClientProject/ClientItems.props -->
+    <ItemGroup>
+        <Reference Include="LuaCsForBarotraumaPluginClient">
+            <HintPath>$(ModDeployDir)\LuaCsForBarotrauma\$(PlatformName)\Client\LuaCsForBarotraumaPluginClient.dll</HintPath>
+            <Private>false</Private>
+        </Reference>
+        <Reference Include="LuaCsForBarotraumaPluginClient">
+            <HintPath>$(ModDeployDir)\LuaCsForBarotrauma\$(PlatformName)\Client\MoonSharp.Interpreter.dll</HintPath>
+            <Private>false</Private>
+        </Reference>
+    </ItemGroup>
 
   <Target Name="CopyFiles" AfterTargets="Build">
     <ItemGroup>

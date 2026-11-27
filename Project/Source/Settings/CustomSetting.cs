@@ -1,7 +1,7 @@
 ﻿using Microsoft.Xna.Framework;
 using Barotrauma;
 
-namespace FlexibleAppearanceMenu.MenuSettings;
+namespace FlexibleAppearanceMenu.Settings;
 
 public abstract class CustomSetting : IDisposable {
     public abstract GUIComponent? Build(Identifier identifier, GUIComponent parent, Action refreshEvent);
@@ -12,12 +12,12 @@ public abstract class CustomSetting : IDisposable {
 }
 
 public class CustomListSetting<T> : CustomSetting {
-    internal List<T> Values;
+    internal IList<T> Values;
     internal Func<T, Sprite> GetSprite;
     internal Func<T, bool> IsSelected;
     internal Func<T, bool> OnSelected;
 
-    public CustomListSetting(List<T> values, Func<T, Sprite> getSprite, Func<T, bool> isSelected, Func<T, bool> onSelected) {
+    public CustomListSetting(IList<T> values, Func<T, Sprite> getSprite, Func<T, bool> isSelected, Func<T, bool> onSelected) {
         Values = values;
         GetSprite = getSprite;
         IsSelected = isSelected;

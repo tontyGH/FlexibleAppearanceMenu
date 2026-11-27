@@ -1,4 +1,4 @@
-# /// https://raw.githubusercontent.com/dotnet/core/refs/heads/main/.gitignore ///
+﻿# /// https://raw.githubusercontent.com/dotnet/core/refs/heads/main/.gitignore ///
 *.swp
 *.*~
 project.lock.json
@@ -61,5 +61,6 @@ ref/*
 LocalMods
 Refs/*
 !Refs/readme.txt
+/Dependencies/
 
 UserBuildData.props

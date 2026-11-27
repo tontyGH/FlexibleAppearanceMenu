@@ -46,11 +46,11 @@ internal static class UIBuilder
             BarSize = 1f / (count + 1)
         };
 
-    public static GUIDropDown? ColorCategory(Identifier labelTag, GUIComponent parent, List<Color> options, Func<Color> getter, Action<Color> setter)
+    public static GUIDropDown ColorCategory(Identifier labelTag, GUIComponent parent, List<Color> options, Func<Color> getter, Action<Color> setter)
     {
         if(options.Count <= 1)
         {
-            return null;
+            return null!;
         }
         GUIDropDown dropdown = new(_buildCategoryBaseRT(labelTag, parent, width: 0.4f))
             {AllowNonText = true};

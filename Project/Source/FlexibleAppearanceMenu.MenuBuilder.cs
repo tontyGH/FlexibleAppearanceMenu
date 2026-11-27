@@ -1,15 +1,11 @@
 ﻿using Barotrauma;
 using AppearanceCustomizationMenu = Barotrauma.CharacterInfo.AppearanceCustomizationMenu;
 using Microsoft.Xna.Framework;
-using System.Collections.Immutable;
-using FlexibleAppearanceMenu.MenuSettings;
+using FlexibleAppearanceMenu.Settings;
 
 namespace FlexibleAppearanceMenu;
-public partial class FlexibleAppearanceMenu
-{
-
-    private void BuildAppearanceMenu(AppearanceCustomizationMenu instance)
-    {
+public partial class FlexibleAppearanceMenu {
+    private void BuildAppearanceMenu(AppearanceCustomizationMenu instance) {
         GUIComponent parentComponent = instance.parentComponent;
         parentComponent.ClearChildren();
 
@@ -20,13 +16,12 @@ public partial class FlexibleAppearanceMenu
             {CanBeFocused = false, CanTakeKeyBoardFocus = false};
         
         GUIFrame content = listBox.Content;
-        if(instance.HasIcon)
-        {
+        if(instance.HasIcon) {
             RectTransform rect = new(new Vector2(0.25f, 1f), parentComponent.RectTransform, Anchor.CenterRight) {RelativeOffset = new(-0.01f, 0f)};
             info.CreateIcon(rect);
         }
 
-        foreach((Identifier identifier, CustomSetting setting) in _customSettings) {
+        foreach((Identifier identifier, CustomSetting setting) in MenuSettings._customSettings) {
             setting.Build(identifier, content, () => {
                 instance.RecreateFrameContents();
                 info.RefreshHead();
@@ -37,8 +32,7 @@ public partial class FlexibleAppearanceMenu
         GUIComponent menuCategory = UIBuilder.MenuCategory(info.Prefab.MenuCategoryVar, content);
 
         var tags = info.Prefab.VarTags[info.Prefab.MenuCategoryVar].Order(); // TODO figure out how this is shuffled again
-        foreach(var tag in tags)
-        {
+        foreach(var tag in tags) {
             GUIButton button = UIBuilder.MenuCategoryButton(tag, menuCategory);
             button.Selected = info.Head.Preset.TagSet.Contains(tag);
             // TODO head selection
@@ -47,22 +41,20 @@ public partial class FlexibleAppearanceMenu
         #region Face Accessories
 
         HashSet<WearableType> foundWearables = [];
-        void BuildAccessoryCategory(WearableType type, string label, Func<int> getter, Action<int> setter)
-        {
+        void BuildAccessoryCategory(WearableType type, string label, Func<int> getter, Action<int> setter) {
             var count = info.CountValidAttachmentsOfType(type);
-            if(count > 0)
-            {
-                foundWearables.Add(type);
+            if(count > 0) {
+                if(count > 1) {
+                    foundWearables.Add(type);
+                }
                 var slider = UIBuilder.SliderCategory(label.ToIdentifier(), content, getter(), count);
-                slider.OnMoved += (scrollBar, pos) =>
-                {
+                slider.OnMoved += (scrollBar, pos) => {
                     setter((int)scrollBar.BarScrollValue);
                     info.RefreshHead();
                     return true;
                 };
             }
-            else
-            {
+            else {
                 setter(0);
             }
         }
@@ -72,14 +64,12 @@ public partial class FlexibleAppearanceMenu
         BuildAccessoryCategory(WearableType.Moustache, "FaceAttachment.Moustache", () => info.Head.MoustacheIndex, (index) => info.Head.MoustacheIndex = index);
         BuildAccessoryCategory(WearableType.FaceAttachment, "FaceAttachment.Accessories", () => info.Head.FaceAttachmentIndex, (index) => info.Head.FaceAttachmentIndex = index);
 
-        if(foundWearables.Contains(WearableType.Hair))
-        {
+        if(foundWearables.Contains(WearableType.Hair)) {
            UIBuilder.ColorCategory("Customization.HairColor".ToIdentifier(), content, [.. info.HairColors.Select((tuple) => tuple.Color)],
                 () => info.Head.HairColor, (color) => info.Head.HairColor = color); 
         }
 
-        if(foundWearables.Contains(WearableType.Beard) || foundWearables.Contains(WearableType.Moustache))
-        {
+        if(foundWearables.Contains(WearableType.Beard) || foundWearables.Contains(WearableType.Moustache)) {
            UIBuilder.ColorCategory("Customization.FacialHairColor".ToIdentifier(), content, [.. info.FacialHairColors.Select((tuple) => tuple.Color)],
                 () => info.Head.FacialHairColor, (color) => info.Head.FacialHairColor = color); 
         }
@@ -95,8 +85,7 @@ public partial class FlexibleAppearanceMenu
             {RelativeOffset = new(0.01f, 0.005f)};
         
         instance.RandomizeButton = new GUIButton(randomizeButtonRect, style: "RandomizeButton");
-        instance.RandomizeButton.OnClicked += (_,_) =>
-        {
+        instance.RandomizeButton.OnClicked += (_,_) => {
             var heads = info.Prefab.Heads;
 
             var randNum = Rand.Int(heads.Length, Rand.RandSync.Unsynced) + 1;
