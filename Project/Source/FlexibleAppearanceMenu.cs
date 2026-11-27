@@ -1,8 +1,10 @@
 ﻿using System.Runtime.CompilerServices;
 using Barotrauma;
 using Barotrauma.Plugins;
+using AppearanceCustomizationMenu = Barotrauma.CharacterInfo.AppearanceCustomizationMenu;
 using HarmonyLib;
 using Microsoft.Xna.Framework;
+using HarmonyLib.Tools;
 
 [assembly: IgnoresAccessChecksTo("BarotraumaCore")]
 [assembly: IgnoresAccessChecksTo("Barotrauma")]
@@ -10,6 +12,7 @@ using Microsoft.Xna.Framework;
 namespace FlexibleAppearanceMenu;
 public partial class FlexibleAppearanceMenu : IBarotraumaPlugin
 {
+    private static FlexibleAppearanceMenu _this = null!;
     private static IDebugConsole? _debugConsole;
     private static IHarmonyProvider? _harmonyProvider;
 
@@ -17,24 +20,34 @@ public partial class FlexibleAppearanceMenu : IBarotraumaPlugin
     internal static IHarmonyProvider HarmonyProvider => _harmonyProvider ??= PluginServiceProvider.GetService<IHarmonyProvider>();
     internal static Harmony Harmony => HarmonyProvider.GetHarmony();
 
+
     public void Init()
     {
-        DebugConsole.NewMessage("Plugin loaded", Color.Lime);
+        _this = this;
 
-        AppearanceMenuHook.Init(this);
+        Harmony.Patch(
+            original: AccessTools.Method(typeof(AppearanceCustomizationMenu), nameof(AppearanceCustomizationMenu.RecreateFrameContents)),
+            prefix: new HarmonyMethod(typeof(FlexibleAppearanceMenu), nameof(FlexibleAppearanceMenu.__appearanceMenuHook))
+        );
+
+        DebugConsole.NewMessage("Plugin loaded", Color.Lime);
     }
 
     public void OnContentLoaded() {}
 
     public void Dispose() 
-    { 
-        AppearanceMenuHook.Dispose();
-
+    {
+        _this = null!;
         DebugConsole.NewMessage("Plugin unloaded", Color.Red);
     }
 
-    internal void BuildAppearanceMenu(CharacterInfo.AppearanceCustomizationMenu instance)
+    #region Initialization
+
+    private static bool __appearanceMenuHook(AppearanceCustomizationMenu __instance)
     {
-        
+        _this.BuildAppearanceMenu(__instance);
+        return false;
     }
+
+    #endregion
 }

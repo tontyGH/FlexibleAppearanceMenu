@@ -1,0 +1,99 @@
+using Barotrauma;
+using Microsoft.Xna.Framework;
+
+internal static class UIBuilder
+{
+    private static LocalizedString GetTag(Identifier tag)
+    {
+        return TextManager.Get(tag); 
+    }
+
+    private static RectTransform _buildCategoryBaseRT(Identifier labelTag, GUIComponent parent, float width = 0.6f, float height = 0.166f)
+    {
+        GUILayoutGroup layoutGroup = new(new(new Vector2(1f, height), parent.RectTransform));
+
+        var newLabelTag = GetTag(labelTag);
+        GUITextBlock label = new(
+            new(new Vector2(1f, 0.5f), layoutGroup.RectTransform),
+            newLabelTag,
+            font: GUIStyle.SubHeadingFont
+        );
+
+        GUIFrame bottomItem = new(new( new Vector2(1f, 0.5f), layoutGroup.RectTransform), style: null);
+
+        return new(new Vector2(width, 1f), bottomItem.RectTransform, Anchor.Center);
+    }
+
+    public static GUIButton MenuCategoryButton(Identifier tag, GUIComponent parent) => 
+        new(new(Vector2.One, parent.RectTransform), GetTag(tag), style: "ListBoxElement") 
+        {
+            UserData = tag
+        };
+
+    public static GUILayoutGroup MenuCategory(Identifier labelTag, GUIComponent parent) => 
+        new(_buildCategoryBaseRT(labelTag, parent, width: 1), true)
+        {
+            Stretch = true, 
+            RelativeSpacing = 0.05f
+        };
+
+    public static GUIScrollBar SliderCategory(Identifier labelTag, GUIComponent parent, int initial, int count) =>
+        new(_buildCategoryBaseRT(labelTag, parent), style: "GUISlider") 
+        {
+            Range = new Vector2(0, count),
+            StepValue = 1,
+            BarScrollValue = initial,
+            BarSize = 1f / (count + 1)
+        };
+
+    public static GUIDropDown? ColorCategory(Identifier labelTag, GUIComponent parent, List<Color> options, Func<Color> getter, Action<Color> setter)
+    {
+        if(options.Count <= 1)
+        {
+            return null;
+        }
+        GUIDropDown dropdown = new(_buildCategoryBaseRT(labelTag, parent, width: 0.4f))
+            {AllowNonText = true};
+
+        var listBox = dropdown.ListBox;
+        listBox.UseGridLayout = true;
+        {
+            var listBoxSize = listBox.RectTransform.RelativeSize;
+            listBox.RectTransform.RelativeSize = new(listBoxSize.X * 1.75f, listBoxSize.Y);
+        }
+
+        {   // dropdown button display
+            GUIButton dropdownButton = dropdown.GetChild<GUIButton>();
+            RectTransform buttonFrameRT = new(Vector2.One * 0.7f, dropdownButton.RectTransform, Anchor.CenterLeft)
+                {RelativeOffset = new(0.05f, 0f)};
+            GUIFrame buttonFrame = new(buttonFrameRT, style: null)
+                {Color = getter(), HoverColor = getter()};
+
+            dropdown.OnSelected += (selected, color) => {
+                setter((Color)color);
+                buttonFrame.Color = getter();
+                buttonFrame.HoverColor = getter();
+                return true;
+            };
+        }
+
+        foreach(Color option in options)
+        {
+            GUIFrame optionElement = new(
+                new(new Vector2(0.25f, 1f/3f), listBox.Content.RectTransform),
+                "ListBoxElement"
+            )   {UserData = option, CanBeFocused = true};
+
+            GUIFrame colorElement = new(new(Vector2.One * 0.75f, optionElement.RectTransform, Anchor.Center), style: null) 
+                {Color = option, HoverColor = option, OutlineColor = Color.Lerp(Color.Black, option, 0.5f)};
+        }
+
+        dropdown.Select(listBox.Content.GetChildIndex(listBox.Content.FindChild(getter(), false)));
+        return dropdown;
+    }
+
+    // public static GUIListBox HeadSelectionList(GUIComponent parent, GUIButton button, CharacterInfo info)
+    // {
+        
+    // }
+}
