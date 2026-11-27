@@ -1,23 +1,59 @@
 ﻿using System.Collections;
 using System.Collections.Immutable;
-using System.Drawing;
 using Barotrauma;
-using Barotrauma.Extensions;
+using Barotrauma.LuaCs.Events;
 using FlexibleAppearanceMenu.Settings;
-using Lidgren.Network;
+using Microsoft.Xna.Framework;
 using MoonSharp.Interpreter;
-using MoonSharp.Interpreter.Interop;
 
 namespace FlexibleAppearanceMenu.Dependencies;
 
-internal static class LuaDependency {
+internal static class LuaDependency { 
+    static HashSet<Identifier> _registeredSettings = [];
+    static LuaEventHandler _eventHandler = null!;
+
     public static Action Init(FlexibleAppearanceMenu plugin) {
         UserData.RegisterType(typeof(MenuSettingsProxy));
+        _eventHandler = new();
+        _eventHandler.ReloadAllPackagesEvent += Reset;
         return Dispose;
     }
 
+    private static void Reset() {
+        FlexibleAppearanceMenu.DebugConsole.NewMessage("Lua configuration requested to be reset", Color.Aquamarine);
+        MenuSettings.RemoveSetting([.. _registeredSettings]);
+    }
+
     private static void Dispose() {
-        
+        Reset();
+        _eventHandler.Dispose();
+        _eventHandler = null!;
+        UserData.UnregisterType(typeof(MenuSettingsProxy), true);
+    }
+
+    /// <summary>
+    /// Instance dedicated to handling LuaCs events.
+    /// </summary>
+    private class LuaEventHandler : IDisposable, IEventReloadAllPackages {
+
+        public delegate void EventAction();
+        public event EventAction? ReloadAllPackagesEvent;
+
+        public LuaEventHandler() {
+            LuaCsSetup.Instance.EventService.Subscribe<IEventReloadAllPackages>(this);
+            FlexibleAppearanceMenu.DebugConsole.NewMessage("Lua event handler loaded", Color.Aquamarine);
+        }
+
+        public void Dispose() {
+            LuaCsSetup.Instance.EventService.Unsubscribe<IEventReloadAllPackages>(this);
+            ReloadAllPackagesEvent = null;
+            FlexibleAppearanceMenu.DebugConsole.NewMessage("Lua event handler disposed", Color.Aquamarine);
+        }
+
+        // FIXME: This genuinely just refuses to run. I'm baffled by this
+        public void OnReloadAllPackages() {
+            ReloadAllPackagesEvent?.Invoke();
+        }
     }
 
     private static class MenuSettingsProxy {
@@ -118,13 +154,6 @@ file class LuaList<T>(Table _table) : IList<T> {
         }
 
         var result = table.OwnerScript.Call(metamethod, args);
-        if(result.IsNil()) {
-            FlexibleAppearanceMenu.DebugConsole.NewMessage($"{methodIdent} returned nothing :(", Microsoft.Xna.Framework.Color.Lime);
-        }
-        else {
-            FlexibleAppearanceMenu.DebugConsole.NewMessage($"{methodIdent} :)", Microsoft.Xna.Framework.Color.Lime);
-        }
-
         return result;
     }
 }

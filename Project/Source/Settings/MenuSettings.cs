@@ -13,6 +13,12 @@ public static class MenuSettings {
         _customSettings.Clear();
     }
 
+    internal static void RemoveSetting(params Identifier[] settings) {
+        foreach(var setting in settings) {
+           _customSettings.Remove(setting); 
+        }
+    }
+
     private static bool CanAddSetting(Identifier settingLabel) {
         if(settingLabel.IsEmpty) {
             DebugConsole.ThrowError($"Tried to add empty label as a setting");

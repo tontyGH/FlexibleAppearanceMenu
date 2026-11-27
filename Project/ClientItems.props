@@ -27,6 +27,10 @@
             <HintPath>$(ModDeployDir)\LuaCsForBarotrauma\$(PlatformName)\Client\MoonSharp.Interpreter.dll</HintPath>
             <Private>false</Private>
         </Reference>
+        <Reference Include="LuaCsForBarotraumaPluginClient">
+            <HintPath>$(ModDeployDir)\LuaCsForBarotrauma\$(PlatformName)\Client\FluentResults.dll</HintPath>
+            <Private>false</Private>
+        </Reference>
     </ItemGroup>
 
   <Target Name="CopyFiles" AfterTargets="Build">
