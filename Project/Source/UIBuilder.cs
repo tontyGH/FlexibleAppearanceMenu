@@ -109,4 +109,12 @@ internal static class UIBuilder
         {
             UserData = data,
         };
+
+    public static GUIListBox HeadSelectionList(GUIComponent parent, GUIButton button, Sprite basis) {
+        var ratio = basis.RelativeSize.Y / basis.RelativeSize.X;
+        var rect = new RectTransform(new Point(parent.Rect.Width, (int)(parent.Rect.Width * ratio * 0.6)), GUI.Canvas)
+            {AbsoluteOffset = new Point(parent.Rect.Right - parent.Rect.Width, button.Rect.Bottom)};
+            
+        return new(rect);
+    }
 }

@@ -21,6 +21,8 @@ public partial class FlexibleAppearanceMenu {
             info.CreateIcon(rect);
         }
 
+        // TODO: The idea is that eventually every setting goes in here and we just generate from this list
+        // Getting this to work will take some elbow grease
         foreach((Identifier identifier, CustomSetting setting) in MenuSettings._customSettings) {
             setting.Build(identifier, content, () => {
                 instance.RecreateFrameContents();
@@ -35,7 +37,10 @@ public partial class FlexibleAppearanceMenu {
         foreach(var tag in tags) {
             GUIButton button = UIBuilder.MenuCategoryButton(tag, menuCategory);
             button.Selected = info.Head.Preset.TagSet.Contains(tag);
-            // TODO head selection
+            button.OnClicked += (button,_) => {
+                instance.HeadSelectionList ??= UIBuilder.HeadSelectionList(parentComponent, button, info.HeadSprite);
+                return OpenHeadSelection(button, tag, instance.HeadSelectionList, info, OnHeadSelected);
+            };
         }
 
         #region Face Accessories
@@ -102,5 +107,95 @@ public partial class FlexibleAppearanceMenu {
         };
 
         #endregion
+
+        void OnHeadSelected(CharacterInfo.HeadPreset newInfo) {
+           if(!info.Head.Preset.Equals(newInfo)) {
+                var infoHead = info.Head;
+                var oldSkinColor = infoHead.SkinColor;
+                var oldHairColor = infoHead.HairColor;
+                var oldFacialHairColor = infoHead.FacialHairColor;
+
+                info.Head = new CharacterInfo.HeadInfo(info, newInfo, infoHead.HairIndex, infoHead.MoustacheIndex, infoHead.FaceAttachmentIndex);
+                infoHead = info.Head;
+
+                infoHead.SkinColor = oldSkinColor;
+                infoHead.HairColor = oldHairColor;
+                infoHead.FacialHairColor = oldFacialHairColor;
+            }
+
+            instance.RecreateFrameContents();
+            instance.OnHeadSwitch(instance);
+        }
+    }
+
+    private bool OpenHeadSelection(GUIButton button, Identifier tag, GUIListBox list, CharacterInfo info, Action<CharacterInfo.HeadPreset> switchHead) {
+        if(info.HeadSprite is null) {
+            Barotrauma.DebugConsole.ThrowError("Tried to select a head when CharacterInfo.HeadSprite is null");
+            return false;
+        }
+
+        list.Visible = true;
+        list.Content.ClearChildren();
+
+        _ = new GUIFrame(
+            new(new Vector2(1.25f), list.ContentBackground.RectTransform, Anchor.Center),
+            "OuterGlow",
+            Color.Black
+        ) { UserData = "outerglow", CanBeFocused = false };
+
+        ContentXElement? headElement = info.Ragdoll.MainElement.Elements().FirstOrDefault((value) => value.GetAttributeString("type", "").ToLower() == "head");
+        if(headElement is null) {
+            Barotrauma.DebugConsole.ThrowError($"{info.Ragdoll.FileName} does not have a \"head\" element");
+            return false;
+        }
+
+        var headSpriteElement = headElement.GetChildElement("sprite")!;
+        var spritePathWithTags = headSpriteElement.GetAttributeContentPath("texture")!;
+
+        var heads = info.Prefab.Heads.Where((head) => head.TagSet.Contains(tag)).ToArray();
+        if(heads.Length == 0) {
+            return false;
+        }
+        if(heads.Length == 1) {
+            switchHead(heads[0]);
+            return false;
+        }
+
+        CharacterInfoPrefab prefab = info.Prefab;
+        GUILayoutGroup row = null!;
+        int itemsInRow = 0;
+        foreach(var head in heads) {
+            // TODO: maybe do some caching here?
+            var spritePath = prefab.ReplaceVars(spritePathWithTags.Value, head);
+            if(!File.Exists(spritePath)) {
+
+                continue;
+            }
+
+            var headSprite = new Sprite(headSpriteElement, "", spritePath);
+            headSprite.SourceRect = new(CharacterInfo.CalculateOffset(headSprite, head.SheetIndex.ToPoint()), headSprite.SourceRect.Size);
+
+            // add to characterSprites
+
+            if(itemsInRow >= 4 || row is null) {
+                itemsInRow = 0;
+                row = new(new(new Vector2(1f, 1f/3f), list.Content.RectTransform), true)
+                    {UserData = head.MenuCategory, Visible = true};
+            }
+
+            GUIButton headButton = new(new(new Vector2(0.25f, 1f), row.RectTransform), style: "ListBoxElementSquare")
+            {
+                UserData = head,
+                Selected = info.Head.Preset == head,
+                Visible = true,
+                OutlineColor = Color.White * 0.5f,
+                PressedColor = Color.White * 0.5f,
+                OnClicked = (_, data) => {switchHead((CharacterInfo.HeadPreset)data); return false;},
+            };
+
+            GUIImage _ = new(new(Vector2.One, headButton.RectTransform), headSprite, true);
+            itemsInRow++;
+        }
+        return false;
     }
 }
