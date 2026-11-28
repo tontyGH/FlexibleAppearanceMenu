@@ -1,0 +1,10 @@
+﻿<Solution>
+  <Folder Name="/LuaExtension/">
+    <Project Path="LuaExtension/MacLuaExtension.csproj" />
+  </Folder>
+  <Folder Name="/Project/">
+    <Project Path="Project/MacClient.csproj" />
+  </Folder>
+  <Project Path="ContentPackageBuilder/ContentPackageBuilder.csproj" />
+  <Project Path="PluginToolbox/PluginToolbox.csproj" />
+</Solution>

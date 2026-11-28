@@ -1,4 +1,4 @@
-﻿local _settingsClass = LuaUserData.CreateStatic("FlexibleAppearanceMenu.Dependencies.LuaDependency+MenuSettingsProxy")
+﻿local _settingsClass = LuaUserData.CreateStatic("LuaExtension.Extension+MenuSettingsProxy")
 
 local FAM = {}
 

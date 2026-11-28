@@ -1,0 +1,45 @@
+﻿<Project>
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <BuildTarget>Client</BuildTarget>
+    <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+    <AssemblyName>LuaExtension</AssemblyName>
+    <RootNamespace>LuaExtension</RootNamespace>
+  </PropertyGroup>
+  <Import Project="..\BuildData.props" />
+  <!-- <Import Project="..\Project\Project.projitems" Label="Shared" /> -->
+  <Import Project="..\Project\SharedItems.props" />
+
+    <Target Name="CheckCompilation" BeforeTargets="CoreCompile">
+        <Message Importance="high" Text="Project: $(MSBuildProjectName) Compiling for $(PlatformName) with Configuration: $(Configuration)" />
+    </Target>
+ 
+    <Target Name="ExportToBin" AfterTargets="Build" Condition="'$(BuildingExtensions)' == 'true'">
+        <Message Importance="high" Text="Exporting to $(ExportDir)" />
+        <Copy SourceFiles="$(TargetDir)$(TargetName).dll" DestinationFolder="$(ExportDir)"/>
+    </Target>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Project\$(PlatformName)Client.csproj">
+        <!-- <BuildReference>false</BuildReference> -->
+        <!-- <ReferenceOutputAssembly>false</ReferenceOutputAssembly> -->
+    </ProjectReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="LuaCsForBarotraumaPluginClient.dll">
+      <HintPath>$(ModDeployDir)\LuaCsForBarotrauma\$(PlatformName)\Client\LuaCsForBarotraumaPluginClient.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="MoonSharp.Interpreter.dll">
+      <HintPath>$(ModDeployDir)\LuaCsForBarotrauma\$(PlatformName)\Client\MoonSharp.Interpreter.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="FluentResults.dll">
+      <HintPath>$(ModDeployDir)\LuaCsForBarotrauma\$(PlatformName)\Client\FluentResults.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+</Project>

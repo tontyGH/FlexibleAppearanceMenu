@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/LuaExtension/">
+    <Project Path="LuaExtension/WindowsLuaExtension.csproj" />
+  </Folder>
+  <Folder Name="/Project/">
+    <Project Path="Project/WindowsClient.csproj" />
+  </Folder>
+  <Project Path="ContentPackageBuilder/ContentPackageBuilder.csproj" />
+  <Project Path="PluginToolbox/PluginToolbox.csproj" />
+</Solution>

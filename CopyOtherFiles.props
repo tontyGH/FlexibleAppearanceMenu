@@ -1,6 +1,7 @@
-<Project>
+﻿<Project>
   <Target Name="CopyOtherFiles" AfterTargets="Build">
     <ItemGroup>
+      <Files Include="LuaExtension.dll"/>
       <!-- 
       Add any files you need copied from the output folder
       <Files Include="MyLibrary.dll" />

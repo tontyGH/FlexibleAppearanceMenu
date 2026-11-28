@@ -7,33 +7,33 @@
     <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
   </PropertyGroup>
 
-  <Import Project="..\BuildData.props" />
+  <!-- <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <Import Project="$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v$(VisualStudioVersion)\CodeSharing\Microsoft.CodeSharing.Common.Default.props" />
+  <Import Project="$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v$(VisualStudioVersion)\CodeSharing\Microsoft.CodeSharing.Common.props" />
+  <Import Project="$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v$(VisualStudioVersion)\CodeSharing\Microsoft.CodeSharing.CSharp.targets" /> -->
 
+  <Import Project="..\BuildData.props" />
   <Import Project="..\Project\Project.projitems" Label="Shared" />
   <Import Project="..\Project\SharedItems.props" />
+
+  <Target Name="BuildExtensions" AfterTargets="Build" Condition="'$(BuildingExtensions)' != 'true'">
+    <MSBuild
+        Projects="$(MSBuildProjectDirectory)\..\LuaExtension\$(PlatformName)LuaExtension.csproj"
+        Targets="Build"
+        Properties="Configuration=$(Configuration);
+                    PlatformName=$(PlatformName);
+                    BuildingExtensions=true;
+                    ExportDir=$(TargetDir);
+                    BuildProjectReferences=false"
+        />
+  </Target>
 
   <PropertyGroup>
     <RootNamespace>$(ModName)</RootNamespace>
     <AssemblyName>$(ModName)</AssemblyName>
   </PropertyGroup>
 
-    <!-- ClientProject/ClientItems.props -->
-    <ItemGroup>
-        <Reference Include="LuaCsForBarotraumaPluginClient">
-            <HintPath>$(ModDeployDir)\LuaCsForBarotrauma\$(PlatformName)\Client\LuaCsForBarotraumaPluginClient.dll</HintPath>
-            <Private>false</Private>
-        </Reference>
-        <Reference Include="LuaCsForBarotraumaPluginClient">
-            <HintPath>$(ModDeployDir)\LuaCsForBarotrauma\$(PlatformName)\Client\MoonSharp.Interpreter.dll</HintPath>
-            <Private>false</Private>
-        </Reference>
-        <Reference Include="LuaCsForBarotraumaPluginClient">
-            <HintPath>$(ModDeployDir)\LuaCsForBarotrauma\$(PlatformName)\Client\FluentResults.dll</HintPath>
-            <Private>false</Private>
-        </Reference>
-    </ItemGroup>
-
-  <Target Name="CopyFiles" AfterTargets="Build">
+  <Target Name="CopyFiles" AfterTargets="Build;BuildExtensions">
     <ItemGroup>
       <FilesToCopy Include="$(TargetDir)$(TargetName).dll" />
       <FilesToCopy Include="$(TargetDir)$(TargetName).deps.json" />

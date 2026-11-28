@@ -1,0 +1,43 @@
+﻿<Project>
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <BuildTarget>Client</BuildTarget>
+    <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+  </PropertyGroup>
+
+  <Import Project="..\BuildData.props" />
+  <Import Project="..\Project\Project.projitems" Label="Shared" />
+  <Import Project="..\Project\SharedItems.props" />
+
+  <Target Name="BuildExtensions" AfterTargets="Build" Condition="'$(BuildingExtensions)' != 'true'">
+    <Message Importance="High" Text="Yo waddup"/>
+    <MSBuild
+        Projects="$(MSBuildProjectDirectory)\..\LuaExtension\$(PlatformName)LuaExtension.csproj"
+        Targets="Build"
+        Properties="Configuration=$(Configuration);
+                    PlatformName=$(PlatformName);
+                    BuildingExtensions=true;
+                    ExportDir=$(TargetDir);
+                    BuildProjectReferences=false"
+        />
+  </Target>
+
+  <PropertyGroup>
+    <RootNamespace>$(ModName)</RootNamespace>
+    <AssemblyName>$(ModName)</AssemblyName>
+  </PropertyGroup>
+
+  <Target Name="CopyFiles" DependsOnTargets="Build;BuildExtensions">
+    <ItemGroup>
+      <FilesToCopy Include="$(TargetDir)$(TargetName).dll" />
+      <FilesToCopy Include="$(TargetDir)$(TargetName).deps.json" />
+      <FilesToCopy Include="$(TargetDir)$(TargetName).pdb" />
+    </ItemGroup>
+
+    <Copy SourceFiles="@(FilesToCopy)" DestinationFolder="$(ModDeployDir)\$(ModName)\$(PlatformName)" />
+  </Target>
+
+  <Import Project="..\CopyOtherFiles.props" />
+</Project>

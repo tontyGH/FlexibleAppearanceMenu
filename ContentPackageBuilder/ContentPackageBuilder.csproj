@@ -28,6 +28,7 @@
     <ItemGroup>
       <ModFiles Include="$(MSBuildThisFileDirectory)filelist.xml" />
       <ModFiles Include="$(MSBuildThisFileDirectory)PluginInfo.xml" />
+      <!-- <ModFiles Include="$(MSBuildThisFileDirectory)ModConfig.xml" /> -->
       <ModContentFiles Include="$(MSBuildThisFileDirectory)Content\**\*" />
       <ModLuaFiles Include="$(MSBuildThisFileDirectory)Lua\**\*" />
 

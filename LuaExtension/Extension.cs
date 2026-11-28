@@ -1,34 +1,52 @@
-﻿using System.Collections;
-using System.Collections.Immutable;
+﻿using FlexibleAppearanceMenu;
+using Plugin = FlexibleAppearanceMenu.FlexibleAppearanceMenu;
+using FlexibleAppearanceMenu.Dependencies;
 using Barotrauma;
-using Barotrauma.LuaCs.Events;
-using FlexibleAppearanceMenu.Settings;
-using Microsoft.Xna.Framework;
 using MoonSharp.Interpreter;
+using Microsoft.Xna.Framework;
+using Barotrauma.LuaCs.Events;
+using System.Collections.Immutable;
+using FlexibleAppearanceMenu.Settings;
+using System.Collections;
+using Barotrauma.Plugins;
 
-namespace FlexibleAppearanceMenu.Dependencies;
+namespace LuaExtension;
 
-internal static class LuaDependency { 
-    static HashSet<Identifier> _registeredSettings = [];
-    static LuaEventHandler _eventHandler = null!;
+public class Extension : IDependency<Plugin> {
+    private static Color LogColor = new(0, 162, 255);
 
-    public static Action Init(FlexibleAppearanceMenu plugin) {
+    public static Identifier Identifier => "luaforbarotrauma".ToIdentifier();
+    internal static IDebugConsole _debugConsole = null!;
+    private static IDebugConsole DebugConsole => _debugConsole ??= PluginServiceProvider.GetService<IDebugConsole>();
+
+    Plugin _plugin = null!;
+    HashSet<Identifier> _registeredSettings = [];
+    LuaEventHandler _eventHandler = null!;
+
+    public void Init(Plugin plugin) {
+        _plugin = plugin;
+        _debugConsole = Plugin.DebugConsole;
+
         UserData.RegisterType(typeof(MenuSettingsProxy));
         _eventHandler = new();
         _eventHandler.ReloadAllPackagesEvent += Reset;
-        return Dispose;
+
+        DebugConsole.NewMessage("Initialized Lua extension!", LogColor);
     }
 
-    private static void Reset() {
-        FlexibleAppearanceMenu.DebugConsole.NewMessage("Lua configuration requested to be reset", Color.Aquamarine);
+    public void Reset() {
+        DebugConsole.NewMessage("Lua configuration requested to be reset", LogColor);
         MenuSettings.RemoveSetting([.. _registeredSettings]);
     }
 
-    private static void Dispose() {
+    public void Dispose() {
         Reset();
         _eventHandler.Dispose();
         _eventHandler = null!;
         UserData.UnregisterType(typeof(MenuSettingsProxy), true);
+        DebugConsole.NewMessage("Lua dependency disposed!", LogColor);
+        _debugConsole = null!;
+        _plugin = null!;
     }
 
     /// <summary>
@@ -41,13 +59,13 @@ internal static class LuaDependency {
 
         public LuaEventHandler() {
             LuaCsSetup.Instance.EventService.Subscribe<IEventReloadAllPackages>(this);
-            FlexibleAppearanceMenu.DebugConsole.NewMessage("Lua event handler loaded", Color.Aquamarine);
+            DebugConsole.NewMessage("Lua event handler loaded", LogColor);
         }
 
         public void Dispose() {
             LuaCsSetup.Instance.EventService.Unsubscribe<IEventReloadAllPackages>(this);
             ReloadAllPackagesEvent = null;
-            FlexibleAppearanceMenu.DebugConsole.NewMessage("Lua event handler disposed", Color.Aquamarine);
+            DebugConsole.NewMessage("Lua event handler disposed", LogColor);
         }
 
         // FIXME: This genuinely just refuses to run. I'm baffled by this
@@ -61,7 +79,7 @@ internal static class LuaDependency {
 
         public static bool AddListSetting(Identifier settingLabel, Table optionsTable, Closure getSpriteClosure, Closure isSelectedClosure, Closure onSelectedClosure) {
             LuaList<Identifier> options = new(optionsTable);
-            Sprite getSprite(Identifier ident) => WrapScriptCall<Sprite>(getSpriteClosure, ident);
+            Sprite getSprite(Identifier ident) => WrapScriptCall<Sprite>(getSpriteClosure, ident)!;
             bool isSelected(Identifier ident) => WrapScriptCall<bool>(isSelectedClosure, ident);
             bool onSelected(Identifier ident) => WrapScriptCall<bool>(onSelectedClosure, ident);
 
@@ -149,7 +167,7 @@ file class LuaList<T>(Table _table) : IList<T> {
     private DynValue? ResolveMetaMethod(string methodIdent, params DynValue[] args) {
         var metamethod = table.MetaTable.Get(methodIdent);
         if(metamethod.IsNil() || metamethod.Function is null) {
-            FlexibleAppearanceMenu.DebugConsole.NewMessage($"{methodIdent} doesn't exist :(", Microsoft.Xna.Framework.Color.Lime);
+            // FlexibleAppearanceMenu.DebugConsole.NewMessage($"{methodIdent} doesn't exist :(", Microsoft.Xna.Framework.Color.Lime);
             return null;
         }
 

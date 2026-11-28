@@ -6,7 +6,6 @@ using HarmonyLib;
 using Microsoft.Xna.Framework;
 using HarmonyLib.Tools;
 
-using FlexibleAppearanceMenu.Dependencies;
 
 [assembly: IgnoresAccessChecksTo("BarotraumaCore")]
 [assembly: IgnoresAccessChecksTo("Barotrauma")]
@@ -15,17 +14,17 @@ namespace FlexibleAppearanceMenu;
 public partial class FlexibleAppearanceMenu : IBarotraumaPlugin
 {
     private static FlexibleAppearanceMenu _this = null!;
+    public static FlexibleAppearanceMenu? Instance => _this;
+
     private static IDebugConsole? _debugConsole;
     private static IHarmonyProvider? _harmonyProvider;
     private static IContentPackageRetrievalService? _contentPackageRetrievalService;
 
-    internal static IDebugConsole DebugConsole => _debugConsole ??= PluginServiceProvider.GetService<IDebugConsole>();
-    internal static IHarmonyProvider HarmonyProvider => _harmonyProvider ??= PluginServiceProvider.GetService<IHarmonyProvider>();
+    public static IDebugConsole DebugConsole => _debugConsole ??= PluginServiceProvider.GetService<IDebugConsole>();
     internal static IContentPackageRetrievalService ContentPackageRetrievalService => _contentPackageRetrievalService ??= PluginServiceProvider.GetService<IContentPackageRetrievalService>();
+    internal static IHarmonyProvider HarmonyProvider => _harmonyProvider ??= PluginServiceProvider.GetService<IHarmonyProvider>();
     internal static Harmony Harmony => HarmonyProvider.GetHarmony();
-    public static FlexibleAppearanceMenu? Instance => _this;
 
-    private readonly List<Action> dependencies = [];
     public void Init()
     {
         _this = this;
@@ -40,32 +39,18 @@ public partial class FlexibleAppearanceMenu : IBarotraumaPlugin
         DebugConsole.NewMessage("Plugin loaded", Color.Lime);
     }
 
-    public void MountDependencies() {
-        if(ContentPackageRetrievalService.IsDependencyPresent("luaforbarotrauma".ToIdentifier())) {
-            dependencies.Add(LuaDependency.Init(this));
-        }
-    }
-
     public void OnContentLoaded() {}
 
     public void Dispose() 
     {
+        UnmountDependencies();
         _this = null!;
-
-        foreach(var cleanup in dependencies) {
-           cleanup(); 
-        }
-
         DebugConsole.NewMessage("Plugin unloaded", Color.Red);
     }
-
-    #region Initialization
-
+    
     private static bool __appearanceMenuHook(AppearanceCustomizationMenu __instance)
     {
         _this.BuildAppearanceMenu(__instance);
         return false;
     }
-
-    #endregion
 }

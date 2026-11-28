@@ -1,7 +1,6 @@
 ﻿using System.Collections.Immutable;
 using Barotrauma;
 using FlexibleAppearanceMenu.Settings;
-using MoonSharp.Interpreter;
 
 namespace FlexibleAppearanceMenu;
 
@@ -13,7 +12,7 @@ public static class MenuSettings {
         _customSettings.Clear();
     }
 
-    internal static void RemoveSetting(params Identifier[] settings) {
+    public static void RemoveSetting(params Identifier[] settings) {
         foreach(var setting in settings) {
            _customSettings.Remove(setting); 
         }

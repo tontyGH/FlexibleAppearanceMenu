@@ -1,5 +1,6 @@
 ﻿<?xml version="1.0" encoding="UTF-8" ?>
 <ContentPackage name="%ModName%">
-  <Dependency identifier="luaforbarotrauma" ids="2559634234" order="Above" isoptional="true"/>
+  <Dependency identifier="luaforbarotrauma" names="LuaCsForBarotrauma" ids="2559634234" order="Above" isoptional="true"/>
+  <!-- <ModConfig file="%ModDir%/ModConfig.xml" /> -->
   <PluginInfo file="%ModDir%/PluginInfo.xml" />
 </ContentPackage>
