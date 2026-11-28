@@ -32,7 +32,13 @@ public static class MenuSettings {
         return true;
     }
 
-    public static bool AddListSetting<T>(Identifier settingLabel, IList<T> options, Func<T, Sprite> getSprite, Func<T, bool> isSelected, Func<T, bool> onSelected) {
+    public static bool AddListSetting<T>(
+        Identifier settingLabel, 
+        IList<T> options, 
+        Func<T, Sprite> getSprite, 
+        CustomSetting.IsSelectedHandler<T> isSelected, 
+        CustomSetting.OnSelectedHandler<T> onSelected
+    ) {
         if(!CanAddSetting(settingLabel)) {
             return false;
         }

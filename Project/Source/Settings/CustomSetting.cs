@@ -1,10 +1,14 @@
 ﻿using Microsoft.Xna.Framework;
+using AppearanceCustomizationMenu = Barotrauma.CharacterInfo.AppearanceCustomizationMenu;
 using Barotrauma;
 
 namespace FlexibleAppearanceMenu.Settings;
 
 public abstract class CustomSetting : IDisposable {
-    public abstract GUIComponent? Build(Identifier identifier, GUIComponent parent, Action refreshEvent);
+    public delegate bool IsSelectedHandler<T>(T userdata, CharacterInfo characterInfo, AppearanceCustomizationMenu instance);
+    public delegate bool OnSelectedHandler<T>(T userdata, CharacterInfo characterInfo, AppearanceCustomizationMenu instance);
+
+    public abstract GUIComponent? Build(Identifier identifier, GUIComponent parent, CharacterInfo info, AppearanceCustomizationMenu instance, Action refreshEvent);
 
     public virtual void Dispose() {
        GC.SuppressFinalize(this); 
@@ -14,10 +18,10 @@ public abstract class CustomSetting : IDisposable {
 public class CustomListSetting<T> : CustomSetting {
     internal IList<T> Values;
     internal Func<T, Sprite> GetSprite;
-    internal Func<T, bool> IsSelected;
-    internal Func<T, bool> OnSelected;
+    internal IsSelectedHandler<T> IsSelected;
+    internal OnSelectedHandler<T> OnSelected;
 
-    public CustomListSetting(IList<T> values, Func<T, Sprite> getSprite, Func<T, bool> isSelected, Func<T, bool> onSelected) {
+    public CustomListSetting(IList<T> values, Func<T, Sprite> getSprite, IsSelectedHandler<T> isSelected, OnSelectedHandler<T> onSelected) {
         Values = values;
         GetSprite = getSprite;
         IsSelected = isSelected;
@@ -32,7 +36,7 @@ public class CustomListSetting<T> : CustomSetting {
         base.Dispose();
     }
 
-    public override GUIComponent? Build(Identifier identifier, GUIComponent parent, Action refreshEvent) {
+    public override GUIComponent? Build(Identifier identifier, GUIComponent parent, CharacterInfo info, AppearanceCustomizationMenu instance, Action refreshEvent) {
         if(Values.Count == 0) {
             return null;
         }
@@ -43,9 +47,9 @@ public class CustomListSetting<T> : CustomSetting {
            var sprite = GetSprite(value); 
            var image = new GUIImage(new(Vector2.One, button.RectTransform), sprite, true);
 
-           button.Selected = IsSelected(value);
+           button.Selected = IsSelected(value, info, instance);
            button.OnClicked += (_,_) => {
-                if(OnSelected(value)) {
+                if(OnSelected(value, info, instance)) {
                     refreshEvent();
                 }
                 return false;

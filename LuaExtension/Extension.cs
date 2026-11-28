@@ -80,8 +80,8 @@ public class Extension : IDependency<Plugin> {
         public static bool AddListSetting(Identifier settingLabel, Table optionsTable, Closure getSpriteClosure, Closure isSelectedClosure, Closure onSelectedClosure) {
             LuaList<Identifier> options = new(optionsTable);
             Sprite getSprite(Identifier ident) => WrapScriptCall<Sprite>(getSpriteClosure, ident)!;
-            bool isSelected(Identifier ident) => WrapScriptCall<bool>(isSelectedClosure, ident);
-            bool onSelected(Identifier ident) => WrapScriptCall<bool>(onSelectedClosure, ident);
+            bool isSelected(Identifier ident, CharacterInfo info, CharacterInfo.AppearanceCustomizationMenu instance) => WrapScriptCall<bool>(isSelectedClosure, ident, info, instance);
+            bool onSelected(Identifier ident, CharacterInfo info, CharacterInfo.AppearanceCustomizationMenu instance) => WrapScriptCall<bool>(onSelectedClosure, ident, info, instance);
 
             return MenuSettings.AddListSetting(settingLabel, options, getSprite, isSelected, onSelected);
         }
