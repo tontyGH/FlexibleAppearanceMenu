@@ -5,7 +5,10 @@ internal static class UIBuilder
 {
     private static LocalizedString GetTag(Identifier tag)
     {
-        return TextManager.Get(tag); 
+        if(TextManager.Get(tag) is { Length: not 0 } translatedTag) {
+            return translatedTag;
+        }
+        return tag.ToString(); 
     }
 
     private static RectTransform _buildCategoryBaseRT(Identifier labelTag, GUIComponent parent, float width = 0.6f, float height = 0.166f)
