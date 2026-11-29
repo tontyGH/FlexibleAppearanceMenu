@@ -1,5 +1,7 @@
-# Base Barotrauma Plugin
+﻿# Flexible Appearance Menu
 
-This repository provides a base template used by most Barotrauma plugins.
+This mod (more or less) re-implements Barotrauma's appearance customization menu and provides an API for them to add custom settings. 
 
-Documentation available at https://regalis11.github.io/BaroModDoc/Plugins/GettingStarted.html
+This is pretty much just a pet project of mine, and I have no issues with implementing breaking changes if I find it necessary (although this should be rare). Beware if your mod depends on this.
+
+I'm not really looking for contributions, this is only public so that people can make sure this isn't malware or something.
