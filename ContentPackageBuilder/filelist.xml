@@ -1,5 +1,5 @@
 ﻿<?xml version="1.0" encoding="UTF-8" ?>
-<ContentPackage name="Flexible Appearance Menu" ModVersion="1.0.0" CorePackage="False" SteamWorkshopId="3232154341" GameVersion="1.15.33.2" AccentColor="{R:0 G:163 B:255 A:255}">
+<ContentPackage name="Flexible Appearance Menu" ModVersion="1.1.0" CorePackage="False" SteamWorkshopId="3232154341" GameVersion="1.15.33.2" AccentColor="{R:0 G:163 B:255 A:255}">
   <Dependency identifier="luaforbarotrauma" names="LuaCsForBarotrauma" ids="2559634234" order="Above" isoptional="true"/>
   <PluginInfo file="%ModDir%/PluginInfo.xml" />
 </ContentPackage>
