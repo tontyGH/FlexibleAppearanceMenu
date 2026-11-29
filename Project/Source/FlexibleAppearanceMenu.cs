@@ -11,7 +11,7 @@ using HarmonyLib.Tools;
 [assembly: IgnoresAccessChecksTo("Barotrauma")]
 [assembly: IgnoresAccessChecksTo("DedicatedServer")]
 namespace FlexibleAppearanceMenu;
-public partial class FlexibleAppearanceMenu : IBarotraumaPlugin
+public sealed partial class FlexibleAppearanceMenu : IBarotraumaPlugin
 {
     private static FlexibleAppearanceMenu _this = null!;
     public static FlexibleAppearanceMenu? Instance => _this;
@@ -25,13 +25,17 @@ public partial class FlexibleAppearanceMenu : IBarotraumaPlugin
     internal static IHarmonyProvider HarmonyProvider => _harmonyProvider ??= PluginServiceProvider.GetService<IHarmonyProvider>();
     internal static Harmony Harmony => HarmonyProvider.GetHarmony();
 
-    public void Init()
-    {
+    public void Init() {
         _this = this;
 
         Harmony.Patch(
             original: AccessTools.Method(typeof(AppearanceCustomizationMenu), nameof(AppearanceCustomizationMenu.RecreateFrameContents)),
             prefix: new HarmonyMethod(typeof(FlexibleAppearanceMenu), nameof(FlexibleAppearanceMenu.__appearanceMenuHook))
+        );
+
+        Harmony.Patch(
+            original: AccessTools.Method(typeof(AppearanceCustomizationMenu), nameof(AppearanceCustomizationMenu.Update)),
+            prefix: new HarmonyMethod(typeof(FlexibleAppearanceMenu), nameof(FlexibleAppearanceMenu.__appearanceUpdateHook))
         );
 
         MountDependencies();
@@ -41,16 +45,18 @@ public partial class FlexibleAppearanceMenu : IBarotraumaPlugin
 
     public void OnContentLoaded() {}
 
-    public void Dispose() 
-    {
+    public void Dispose() {
         UnmountDependencies();
         _this = null!;
         DebugConsole.NewMessage("Plugin unloaded", Color.Red);
     }
     
-    private static bool __appearanceMenuHook(AppearanceCustomizationMenu __instance)
-    {
+    private static bool __appearanceMenuHook(AppearanceCustomizationMenu __instance) {
         _this.BuildAppearanceMenu(__instance);
         return false;
+    }
+
+    private static bool __appearanceUpdateHook() {
+        return false; // Annoyingly, this implements head selection previewing by altering character info
     }
 }

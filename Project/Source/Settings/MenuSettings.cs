@@ -87,26 +87,22 @@ public static class MenuSettings {
             bundle.OnCleared += OnBundleCleared;
             bundle.OnSettingAdded += OnSettingAdded;
             _settingsBundles.Add(identifier, bundle);
-            DebugConsole.NewMessage($"New bundle {identifier}");
         }
 
         return bundle;
     }
 
     private static void OnSettingAdded(CustomSetting setting) {
-        DebugConsole.NewMessage($"Add setting {setting.Identifier}");
        _allSettings.Add(setting);
        _settingsDirty = true; 
     }
 
     private static void OnBundleCleared(SettingsBundle bundle) {
-        DebugConsole.NewMessage($"Clear bundle {bundle.Identifier}");
         _allSettings.RemoveAll(setting => setting.Bundle == bundle);
         _settingsDirty = true;
     }
 
     private static void OnBundleDropped(SettingsBundle bundle) {
-        DebugConsole.NewMessage($"Drop bundle {bundle.Identifier}");
         _settingsBundles.Remove(bundle.Identifier);
     }
 }

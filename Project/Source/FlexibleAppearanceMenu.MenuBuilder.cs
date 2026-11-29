@@ -144,7 +144,6 @@ public partial class FlexibleAppearanceMenu {
             // TODO: maybe do some caching here?
             var spritePath = prefab.ReplaceVars(spritePathWithTags.Value, head);
             if(!File.Exists(spritePath)) {
-
                 continue;
             }
 
