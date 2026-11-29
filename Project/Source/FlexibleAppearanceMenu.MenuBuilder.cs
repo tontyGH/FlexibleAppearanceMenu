@@ -95,6 +95,13 @@ public partial class FlexibleAppearanceMenu {
         };
 
         #endregion
+
+        // The layout isn't actually recalcualted until the next frame so we have to force it to do it now
+        listBox.ForceLayoutRecalculation();
+        foreach (GUILayoutGroup allChild in content.GetAllChildren<GUILayoutGroup>())
+        {
+            allChild.Recalculate();
+        }
     }
 
     internal static bool OpenHeadSelection(GUIButton button, Identifier tag, GUIListBox list, CharacterInfo info, Action<CharacterInfo.HeadPreset> switchHead) {
