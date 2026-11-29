@@ -23,24 +23,12 @@ public partial class FlexibleAppearanceMenu {
 
         // TODO: The idea is that eventually every setting goes in here and we just generate from this list
         // Getting this to work will take some elbow grease
-        foreach((Identifier identifier, CustomSetting setting) in MenuSettings._customSettings) {
-            setting.Build(identifier, content, info, instance, () => {
+        foreach(CustomSetting setting in MenuSettings.AllSettings) {
+            setting.Build(content, info, instance, () => {
                 instance.RecreateFrameContents();
                 info.RefreshHead();
                 instance.OnHeadSwitch(instance);
             });
-        }
-
-        GUIComponent menuCategory = UIBuilder.MenuCategory(info.Prefab.MenuCategoryVar, content);
-
-        var tags = info.Prefab.VarTags[info.Prefab.MenuCategoryVar].Order(); // TODO figure out how this is shuffled again
-        foreach(var tag in tags) {
-            GUIButton button = UIBuilder.MenuCategoryButton(tag, menuCategory);
-            button.Selected = info.Head.Preset.TagSet.Contains(tag);
-            button.OnClicked += (button,_) => {
-                instance.HeadSelectionList ??= UIBuilder.HeadSelectionList(parentComponent, button, info.HeadSprite);
-                return OpenHeadSelection(button, tag, instance.HeadSelectionList, info, OnHeadSelected);
-            };
         }
 
         #region Face Accessories
@@ -93,7 +81,7 @@ public partial class FlexibleAppearanceMenu {
         instance.RandomizeButton.OnClicked += (_,_) => {
             var heads = info.Prefab.Heads;
 
-            var randNum = Rand.Int(heads.Length, Rand.RandSync.Unsynced) + 1;
+            var randNum = Rand.Int(heads.Length, Rand.RandSync.Unsynced);
             var headPreset = heads[randNum];
 
             info.Head = new CharacterInfo.HeadInfo(info, headPreset);
@@ -108,30 +96,15 @@ public partial class FlexibleAppearanceMenu {
 
         #endregion
 
-        void OnHeadSelected(CharacterInfo.HeadPreset newInfo) {
-           if(!info.Head.Preset.Equals(newInfo)) {
-                var infoHead = info.Head;
-                var oldSkinColor = infoHead.SkinColor;
-                var oldHairColor = infoHead.HairColor;
-                var oldFacialHairColor = infoHead.FacialHairColor;
-
-                info.Head = new CharacterInfo.HeadInfo(info, newInfo, infoHead.HairIndex, infoHead.MoustacheIndex, infoHead.FaceAttachmentIndex);
-                infoHead = info.Head;
-
-                infoHead.SkinColor = oldSkinColor;
-                infoHead.HairColor = oldHairColor;
-                infoHead.FacialHairColor = oldFacialHairColor;
-            }
-
-            instance.RecreateFrameContents();
-            instance.OnHeadSwitch(instance);
-            if(instance.HeadSelectionList is not null) {
-                instance.HeadSelectionList.Visible = false;
-            }
+        // The layout isn't actually recalcualted until the next frame so we have to force it to do it now
+        listBox.ForceLayoutRecalculation();
+        foreach (GUILayoutGroup allChild in content.GetAllChildren<GUILayoutGroup>())
+        {
+            allChild.Recalculate();
         }
     }
 
-    private bool OpenHeadSelection(GUIButton button, Identifier tag, GUIListBox list, CharacterInfo info, Action<CharacterInfo.HeadPreset> switchHead) {
+    internal static bool OpenHeadSelection(GUIButton button, Identifier tag, GUIListBox list, CharacterInfo info, Action<CharacterInfo.HeadPreset> switchHead) {
         if(info.HeadSprite is null) {
             Barotrauma.DebugConsole.ThrowError("Tried to select a head when CharacterInfo.HeadSprite is null");
             return false;
@@ -171,7 +144,6 @@ public partial class FlexibleAppearanceMenu {
             // TODO: maybe do some caching here?
             var spritePath = prefab.ReplaceVars(spritePathWithTags.Value, head);
             if(!File.Exists(spritePath)) {
-
                 continue;
             }
 

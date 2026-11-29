@@ -4,7 +4,6 @@ using FlexibleAppearanceMenu.Dependencies;
 using Barotrauma;
 using MoonSharp.Interpreter;
 using Microsoft.Xna.Framework;
-using Barotrauma.LuaCs.Events;
 using System.Collections.Immutable;
 using FlexibleAppearanceMenu.Settings;
 using System.Collections;
@@ -21,12 +20,13 @@ public class Extension : IDependency<Plugin> {
     private static IDebugConsole DebugConsole => _debugConsole;
 
     Plugin _plugin = null!;
-    static HashSet<Identifier> _registeredSettings = [];
+    static SettingsBundle _luaSettings = null!;
 
     public void Init(Plugin plugin) {
         _plugin = plugin;
         _debugConsole = Plugin.DebugConsole;
 
+        _luaSettings = MenuSettings.AddBundle("LuaSettings");
         UserData.RegisterType(typeof(MenuSettingsProxy));
 
         LuaEventHandler.Patch();
@@ -37,13 +37,14 @@ public class Extension : IDependency<Plugin> {
 
     public void Reset() {
         DebugConsole.NewMessage("[LUA] Resetting...", LogColor);
-        MenuSettings.RemoveSetting([.. _registeredSettings]);
+        _luaSettings.ClearSettings();
     }
 
     public void Dispose() {
-        Reset();
-        UserData.UnregisterType(typeof(MenuSettingsProxy), true);
         LuaEventHandler.Unpatch();
+        UserData.UnregisterType(typeof(MenuSettingsProxy), true);
+        _luaSettings.Dispose();
+        _luaSettings = null!;
 
         DebugConsole.NewMessage("[Lua] Disposed extension!", LogColor);
         _debugConsole = null!;
@@ -87,19 +88,20 @@ public class Extension : IDependency<Plugin> {
     }
 
     private static class MenuSettingsProxy {
-        public static ImmutableDictionary<Identifier, CustomSetting> CustomSettings => MenuSettings.CustomSettings;
+        public static IReadOnlyList<CustomSetting> CustomSettings => MenuSettings.AllSettings;
 
         public static bool AddListSetting(Identifier settingLabel, Table optionsTable, Closure getSpriteClosure, Closure isSelectedClosure, Closure onSelectedClosure) {
             LuaList<Identifier> options = new(optionsTable);
             Sprite getSprite(Identifier ident) => WrapScriptCall<Sprite>(getSpriteClosure, ident)!;
-            bool isSelected(Identifier ident, CharacterInfo info, CharacterInfo.AppearanceCustomizationMenu instance) => WrapScriptCall<bool>(isSelectedClosure, ident, info, instance);
-            bool onSelected(Identifier ident, CharacterInfo info, CharacterInfo.AppearanceCustomizationMenu instance) => WrapScriptCall<bool>(onSelectedClosure, ident, info, instance);
+            bool isSelected(Identifier ident, CharacterInfo info, CharacterInfo.AppearanceCustomizationMenu instance, GUIComponent parent) => WrapScriptCall<bool>(isSelectedClosure, ident, info, instance, parent);
+            bool onSelected(Identifier ident, CharacterInfo info, CharacterInfo.AppearanceCustomizationMenu instance, GUIComponent parent) => WrapScriptCall<bool>(onSelectedClosure, ident, info, instance, parent);
 
-            bool result = MenuSettings.AddListSetting(settingLabel, options, getSprite, isSelected, onSelected);
-            if(result) {
-                _registeredSettings.Add(settingLabel);
-            }
-            return result; 
+            return _luaSettings.AddListSetting(settingLabel, 0, options, getSprite, isSelected, onSelected) is not null; //FIXME
+        }
+
+        public static bool AddMenuSetting(Identifier settingLabel, Table optionsTable, Closure isSelectedClosure, Closure onSelectedClosure) {
+            
+            return false;
         }
 
         private static R? WrapScriptCall<R>(Closure func, params object[] args) {
@@ -124,7 +126,7 @@ file static class OnLuaRunStateChanged {
     }
 }
 
-file class LuaList<T>(Table _table) : IList<T> {
+file class LuaList<T>(Table _table) : IList<T>, IReadOnlyList<T> {
     private Table table = _table;
     private Script script => table.OwnerScript;
 
