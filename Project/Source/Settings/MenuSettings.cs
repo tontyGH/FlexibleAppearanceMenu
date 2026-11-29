@@ -32,6 +32,40 @@ public static class MenuSettings {
 
     static MenuSettings() {
         BaseSettings = AddBundle("BarotraumaBaseSettings".ToIdentifier());
+        var tagSetting = BaseSettings.AddLabelSetting<Identifier>(
+            "Tags".ToIdentifier(),
+            100,
+            (info, _) => [.. info.Prefab.VarTags[info.Prefab.MenuCategoryVar].OrderBy(t => t.Value).Reverse()],
+            (v) => v,
+            (value, info, _, _) => {
+                return info.Head.Preset.TagSet.Contains(value);
+            },
+            (value, info, instance, button) => {
+                instance.HeadSelectionList ??= UIBuilder.HeadSelectionList(instance.parentComponent, (GUIButton)button, info.HeadSprite);
+                return FlexibleAppearanceMenu.OpenHeadSelection((GUIButton)button, value, instance.HeadSelectionList, info, (newInfo) => {
+                    if(!info.Head.Preset.Equals(newInfo)) {
+                        var infoHead = info.Head;
+                        var oldSkinColor = infoHead.SkinColor;
+                        var oldHairColor = infoHead.HairColor;
+                        var oldFacialHairColor = infoHead.FacialHairColor;
+
+                        info.Head = new CharacterInfo.HeadInfo(info, newInfo, infoHead.HairIndex, infoHead.MoustacheIndex, infoHead.FaceAttachmentIndex);
+                        infoHead = info.Head;
+
+                        infoHead.SkinColor = oldSkinColor;
+                        infoHead.HairColor = oldHairColor;
+                        infoHead.FacialHairColor = oldFacialHairColor;
+                    }
+
+                    instance.RecreateFrameContents();
+                    instance.OnHeadSwitch(instance);
+                    if(instance.HeadSelectionList is not null) {
+                        instance.HeadSelectionList.Visible = false;
+                    }
+                });
+            }
+        )!;
+        tagSetting.GetCategoryLabel = (info, _) => info.Prefab.MenuCategoryVar;
     }
 
     internal static void Dispose() {

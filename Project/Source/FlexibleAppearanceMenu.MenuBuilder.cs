@@ -31,18 +31,6 @@ public partial class FlexibleAppearanceMenu {
             });
         }
 
-        GUIComponent menuCategory = UIBuilder.MenuCategory(info.Prefab.MenuCategoryVar, content);
-
-        var tags = info.Prefab.VarTags[info.Prefab.MenuCategoryVar].Order(); // TODO figure out how this is shuffled again
-        foreach(var tag in tags) {
-            GUIButton button = UIBuilder.MenuCategoryButton(tag, menuCategory);
-            button.Selected = info.Head.Preset.TagSet.Contains(tag);
-            button.OnClicked += (button,_) => {
-                instance.HeadSelectionList ??= UIBuilder.HeadSelectionList(parentComponent, button, info.HeadSprite);
-                return OpenHeadSelection(button, tag, instance.HeadSelectionList, info, OnHeadSelected);
-            };
-        }
-
         #region Face Accessories
 
         HashSet<WearableType> foundWearables = [];
@@ -107,28 +95,6 @@ public partial class FlexibleAppearanceMenu {
         };
 
         #endregion
-
-        void OnHeadSelected(CharacterInfo.HeadPreset newInfo) {
-           if(!info.Head.Preset.Equals(newInfo)) {
-                var infoHead = info.Head;
-                var oldSkinColor = infoHead.SkinColor;
-                var oldHairColor = infoHead.HairColor;
-                var oldFacialHairColor = infoHead.FacialHairColor;
-
-                info.Head = new CharacterInfo.HeadInfo(info, newInfo, infoHead.HairIndex, infoHead.MoustacheIndex, infoHead.FaceAttachmentIndex);
-                infoHead = info.Head;
-
-                infoHead.SkinColor = oldSkinColor;
-                infoHead.HairColor = oldHairColor;
-                infoHead.FacialHairColor = oldFacialHairColor;
-            }
-
-            instance.RecreateFrameContents();
-            instance.OnHeadSwitch(instance);
-            if(instance.HeadSelectionList is not null) {
-                instance.HeadSelectionList.Visible = false;
-            }
-        }
     }
 
     internal static bool OpenHeadSelection(GUIButton button, Identifier tag, GUIListBox list, CharacterInfo info, Action<CharacterInfo.HeadPreset> switchHead) {

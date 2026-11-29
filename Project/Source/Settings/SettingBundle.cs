@@ -67,7 +67,7 @@ public class SettingsBundle : IDisposable {
     public LabelSetting<T>? AddLabelSetting<T>(
         Identifier settingLabel,
         double order,
-        IReadOnlyCollection<T> options,
+        CustomSetting.GetValuesHandler<T> getValues,
         Func<T, Identifier> getLabel,
         CustomSetting.IsSelectedHandler<T> isSelected,
         CustomSetting.OnSelectedHandler<T> onSelected
@@ -76,6 +76,6 @@ public class SettingsBundle : IDisposable {
             return null;
         }
 
-        return AddSetting(settingLabel, new LabelSetting<T>(this, settingLabel, order, options, getLabel, isSelected, onSelected));
+        return AddSetting(settingLabel, new LabelSetting<T>(this, settingLabel, order, getValues, getLabel, isSelected, onSelected));
     }
 }

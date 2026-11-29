@@ -11,6 +11,7 @@ public abstract class CustomSetting : IDisposable {
 
     public Func<CharacterInfo, AppearanceCustomizationMenu,  Identifier> GetCategoryLabel;
 
+    public delegate IReadOnlyCollection<T> GetValuesHandler<T>(CharacterInfo characterInfo, AppearanceCustomizationMenu instance);
     public delegate bool IsSelectedHandler<T>(T userdata, CharacterInfo characterInfo, AppearanceCustomizationMenu instance, GUIComponent parent);
     public delegate bool OnSelectedHandler<T>(T userdata, CharacterInfo characterInfo, AppearanceCustomizationMenu instance, GUIComponent parent);
 
@@ -85,7 +86,7 @@ public sealed class ListSetting<T> : CustomSetting {
 }
 
 public sealed class LabelSetting<T> : CustomSetting {
-    internal IReadOnlyCollection<T> Values;
+    internal GetValuesHandler<T> GetValues;
     internal Func<T, Identifier> GetLabel;
     internal IsSelectedHandler<T> IsSelected;
     internal OnSelectedHandler<T> OnSelected;
@@ -95,13 +96,13 @@ public sealed class LabelSetting<T> : CustomSetting {
         Identifier identifier, 
         double order,
 
-        IReadOnlyCollection<T> values,
+        GetValuesHandler<T> getValues,
         Func<T, Identifier> getLabel,
         IsSelectedHandler<T> isSelected,
         OnSelectedHandler<T> onSelected
     ) : base(bundle, identifier, order) 
     {
-        Values = values;
+        GetValues = getValues;
         GetLabel = getLabel;
         IsSelected = isSelected;
         OnSelected = onSelected;
@@ -110,7 +111,7 @@ public sealed class LabelSetting<T> : CustomSetting {
     public override GUIComponent? Build(GUIComponent parent, CharacterInfo info, AppearanceCustomizationMenu instance, Action refreshEvent) {
         GUIComponent menuCategory = UIBuilder.MenuCategory(GetCategoryLabel(info, instance), parent);
 
-        foreach(T value in Values) {
+        foreach(T value in GetValues(info, instance)) {
             GUIButton button = UIBuilder.MenuCategoryButton(GetLabel(value), menuCategory);
             button.Selected = IsSelected(value, info, instance, button);
             button.OnClicked += (_,_) => {
