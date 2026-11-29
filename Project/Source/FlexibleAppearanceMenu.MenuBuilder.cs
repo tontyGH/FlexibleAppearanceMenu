@@ -93,7 +93,7 @@ public partial class FlexibleAppearanceMenu {
         instance.RandomizeButton.OnClicked += (_,_) => {
             var heads = info.Prefab.Heads;
 
-            var randNum = Rand.Int(heads.Length, Rand.RandSync.Unsynced) + 1;
+            var randNum = Rand.Int(heads.Length, Rand.RandSync.Unsynced);
             var headPreset = heads[randNum];
 
             info.Head = new CharacterInfo.HeadInfo(info, headPreset);
