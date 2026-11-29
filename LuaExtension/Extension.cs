@@ -4,7 +4,6 @@ using FlexibleAppearanceMenu.Dependencies;
 using Barotrauma;
 using MoonSharp.Interpreter;
 using Microsoft.Xna.Framework;
-using Barotrauma.LuaCs.Events;
 using System.Collections.Immutable;
 using FlexibleAppearanceMenu.Settings;
 using System.Collections;
@@ -95,7 +94,7 @@ public class Extension : IDependency<Plugin> {
             bool isSelected(Identifier ident, CharacterInfo info, CharacterInfo.AppearanceCustomizationMenu instance) => WrapScriptCall<bool>(isSelectedClosure, ident, info, instance);
             bool onSelected(Identifier ident, CharacterInfo info, CharacterInfo.AppearanceCustomizationMenu instance) => WrapScriptCall<bool>(onSelectedClosure, ident, info, instance);
 
-            bool result = MenuSettings.AddListSetting(settingLabel, options, getSprite, isSelected, onSelected);
+            bool result = MenuSettings.AddListSetting(settingLabel, (IReadOnlyList<Identifier>)options, getSprite, isSelected, onSelected);
             if(result) {
                 _registeredSettings.Add(settingLabel);
             }

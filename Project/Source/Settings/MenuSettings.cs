@@ -34,7 +34,7 @@ public static class MenuSettings {
 
     public static bool AddListSetting<T>(
         Identifier settingLabel, 
-        IList<T> options, 
+        IReadOnlyCollection<T> options, 
         Func<T, Sprite> getSprite, 
         CustomSetting.IsSelectedHandler<T> isSelected, 
         CustomSetting.OnSelectedHandler<T> onSelected

@@ -15,13 +15,13 @@ public abstract class CustomSetting : IDisposable {
     }
 }
 
-public class CustomListSetting<T> : CustomSetting {
-    internal IList<T> Values;
+public sealed class CustomListSetting<T> : CustomSetting {
+    internal IReadOnlyCollection<T> Values;
     internal Func<T, Sprite> GetSprite;
     internal IsSelectedHandler<T> IsSelected;
     internal OnSelectedHandler<T> OnSelected;
 
-    public CustomListSetting(IList<T> values, Func<T, Sprite> getSprite, IsSelectedHandler<T> isSelected, OnSelectedHandler<T> onSelected) {
+    public CustomListSetting(IReadOnlyCollection<T> values, Func<T, Sprite> getSprite, IsSelectedHandler<T> isSelected, OnSelectedHandler<T> onSelected) {
         Values = values;
         GetSprite = getSprite;
         IsSelected = isSelected;
@@ -30,6 +30,7 @@ public class CustomListSetting<T> : CustomSetting {
 
     public override void Dispose() {
         Values = null!;
+        GetSprite = null!;
         IsSelected = null!;
         OnSelected = null!;
 
@@ -43,12 +44,12 @@ public class CustomListSetting<T> : CustomSetting {
 
         var listCategory = UIBuilder.ListCategory(identifier, parent);
         foreach(T value in Values) {
-           var button = UIBuilder.ListCategoryButton(value, listCategory);
-           var sprite = GetSprite(value); 
-           var image = new GUIImage(new(Vector2.One, button.RectTransform), sprite, true);
+            var button = UIBuilder.ListCategoryButton(value, listCategory);
+            var sprite = GetSprite(value); 
+            var image = new GUIImage(new(Vector2.One, button.RectTransform), sprite, true);
 
-           button.Selected = IsSelected(value, info, instance);
-           button.OnClicked += (_,_) => {
+            button.Selected = IsSelected(value, info, instance);
+            button.OnClicked += (_,_) => {
                 if(OnSelected(value, info, instance)) {
                     refreshEvent();
                 }
