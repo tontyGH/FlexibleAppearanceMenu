@@ -24,6 +24,7 @@ public static class MenuSettings {
 
                 return a.Bundle.Identifier.CompareTo(b.Bundle.Identifier);
             });
+            _settingsDirty = false;
         }
 
         return _allSettings;

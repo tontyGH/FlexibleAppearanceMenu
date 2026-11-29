@@ -9,13 +9,17 @@ public abstract class CustomSetting : IDisposable {
     public readonly Identifier Identifier;
     public readonly double Order;
 
-    public delegate bool IsSelectedHandler<T>(T userdata, CharacterInfo characterInfo, AppearanceCustomizationMenu instance);
-    public delegate bool OnSelectedHandler<T>(T userdata, CharacterInfo characterInfo, AppearanceCustomizationMenu instance);
+    public Func<CharacterInfo, AppearanceCustomizationMenu,  Identifier> GetCategoryLabel;
+
+    public delegate bool IsSelectedHandler<T>(T userdata, CharacterInfo characterInfo, AppearanceCustomizationMenu instance, GUIComponent parent);
+    public delegate bool OnSelectedHandler<T>(T userdata, CharacterInfo characterInfo, AppearanceCustomizationMenu instance, GUIComponent parent);
 
     public CustomSetting(SettingsBundle bundle, Identifier identifier, double order) {
         Bundle = bundle;
         Identifier = identifier;
         Order = order;
+
+        GetCategoryLabel = (_,_) => Identifier;
     }
 
     public abstract GUIComponent? Build(GUIComponent parent, CharacterInfo info, AppearanceCustomizationMenu instance, Action refreshEvent);
@@ -32,7 +36,7 @@ public sealed class ListSetting<T> : CustomSetting {
     internal OnSelectedHandler<T> OnSelected;
 
     public ListSetting(
-        SettingsBundle parent,
+        SettingsBundle bundle,
         Identifier identifier,
         double order,
 
@@ -40,7 +44,7 @@ public sealed class ListSetting<T> : CustomSetting {
         Func<T, Sprite> getSprite, 
         IsSelectedHandler<T> isSelected, 
         OnSelectedHandler<T> onSelected
-    ) : base(parent, identifier, order) 
+    ) : base(bundle, identifier, order) 
     {
         Values = values;
         GetSprite = getSprite;
@@ -62,20 +66,61 @@ public sealed class ListSetting<T> : CustomSetting {
             return null;
         }
 
-        var listCategory = UIBuilder.ListCategory(Identifier, parent);
+        var listCategory = UIBuilder.ListCategory(GetCategoryLabel(info, instance), parent);
         foreach(T value in Values) {
             var button = UIBuilder.ListCategoryButton(value, listCategory);
             var sprite = GetSprite(value); 
             var image = new GUIImage(new(Vector2.One, button.RectTransform), sprite, true);
 
-            button.Selected = IsSelected(value, info, instance);
+            button.Selected = IsSelected(value, info, instance, button);
             button.OnClicked += (_,_) => {
-                if(OnSelected(value, info, instance)) {
+                if(OnSelected(value, info, instance, button)) {
                     refreshEvent();
                 }
                 return false;
             };
         }
         return listCategory;
+    }
+}
+
+public sealed class LabelSetting<T> : CustomSetting {
+    internal IReadOnlyCollection<T> Values;
+    internal Func<T, Identifier> GetLabel;
+    internal IsSelectedHandler<T> IsSelected;
+    internal OnSelectedHandler<T> OnSelected;
+
+    public LabelSetting(
+        SettingsBundle bundle, 
+        Identifier identifier, 
+        double order,
+
+        IReadOnlyCollection<T> values,
+        Func<T, Identifier> getLabel,
+        IsSelectedHandler<T> isSelected,
+        OnSelectedHandler<T> onSelected
+    ) : base(bundle, identifier, order) 
+    {
+        Values = values;
+        GetLabel = getLabel;
+        IsSelected = isSelected;
+        OnSelected = onSelected;
+    }
+
+    public override GUIComponent? Build(GUIComponent parent, CharacterInfo info, AppearanceCustomizationMenu instance, Action refreshEvent) {
+        GUIComponent menuCategory = UIBuilder.MenuCategory(GetCategoryLabel(info, instance), parent);
+
+        foreach(T value in Values) {
+            GUIButton button = UIBuilder.MenuCategoryButton(GetLabel(value), menuCategory);
+            button.Selected = IsSelected(value, info, instance, button);
+            button.OnClicked += (_,_) => {
+                if(OnSelected(value, info, instance, button)) {
+                    refreshEvent();
+                }
+                return false;
+            };
+        }
+
+        return menuCategory;
     }
 }

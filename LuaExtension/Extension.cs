@@ -93,10 +93,15 @@ public class Extension : IDependency<Plugin> {
         public static bool AddListSetting(Identifier settingLabel, Table optionsTable, Closure getSpriteClosure, Closure isSelectedClosure, Closure onSelectedClosure) {
             LuaList<Identifier> options = new(optionsTable);
             Sprite getSprite(Identifier ident) => WrapScriptCall<Sprite>(getSpriteClosure, ident)!;
-            bool isSelected(Identifier ident, CharacterInfo info, CharacterInfo.AppearanceCustomizationMenu instance) => WrapScriptCall<bool>(isSelectedClosure, ident, info, instance);
-            bool onSelected(Identifier ident, CharacterInfo info, CharacterInfo.AppearanceCustomizationMenu instance) => WrapScriptCall<bool>(onSelectedClosure, ident, info, instance);
+            bool isSelected(Identifier ident, CharacterInfo info, CharacterInfo.AppearanceCustomizationMenu instance, GUIComponent parent) => WrapScriptCall<bool>(isSelectedClosure, ident, info, instance, parent);
+            bool onSelected(Identifier ident, CharacterInfo info, CharacterInfo.AppearanceCustomizationMenu instance, GUIComponent parent) => WrapScriptCall<bool>(onSelectedClosure, ident, info, instance, parent);
 
-            return _luaSettings.AddListSetting(settingLabel, 0, options, getSprite, isSelected, onSelected); 
+            return _luaSettings.AddListSetting(settingLabel, 0, options, getSprite, isSelected, onSelected) is not null; //FIXME
+        }
+
+        public static bool AddMenuSetting(Identifier settingLabel, Table optionsTable, Closure isSelectedClosure, Closure onSelectedClosure) {
+            
+            return false;
         }
 
         private static R? WrapScriptCall<R>(Closure func, params object[] args) {

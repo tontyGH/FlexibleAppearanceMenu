@@ -23,9 +23,10 @@ public class SettingsBundle : IDisposable {
         OnDisposed?.Invoke(this);
     }
 
-    private void AddSetting(Identifier identifier, CustomSetting setting) {
+    private T AddSetting<T>(Identifier identifier, T setting) where T : CustomSetting{
         _settings.Add(identifier, setting);
         OnSettingAdded?.Invoke(setting);
+        return setting;
     }
 
     private bool CanAddSetting(Identifier settingLabel) {
@@ -48,7 +49,7 @@ public class SettingsBundle : IDisposable {
         OnCleared?.Invoke(this);
     }
 
-    public bool AddListSetting<T>(
+    public ListSetting<T>? AddListSetting<T>(
         Identifier settingLabel,
         double order, 
         IReadOnlyCollection<T> options, 
@@ -57,10 +58,24 @@ public class SettingsBundle : IDisposable {
         CustomSetting.OnSelectedHandler<T> onSelected
     ) {
         if(!CanAddSetting(settingLabel)) {
-            return false;
+            return null;
         }
 
-        AddSetting(settingLabel, new ListSetting<T>(this, settingLabel, order, options, getSprite, isSelected, onSelected));
-        return true;
+        return AddSetting(settingLabel, new ListSetting<T>(this, settingLabel, order, options, getSprite, isSelected, onSelected));
+    }
+
+    public LabelSetting<T>? AddLabelSetting<T>(
+        Identifier settingLabel,
+        double order,
+        IReadOnlyCollection<T> options,
+        Func<T, Identifier> getLabel,
+        CustomSetting.IsSelectedHandler<T> isSelected,
+        CustomSetting.OnSelectedHandler<T> onSelected
+    ) {
+        if(!CanAddSetting(settingLabel)) {
+            return null;
+        }
+
+        return AddSetting(settingLabel, new LabelSetting<T>(this, settingLabel, order, options, getLabel, isSelected, onSelected));
     }
 }

@@ -131,7 +131,7 @@ public partial class FlexibleAppearanceMenu {
         }
     }
 
-    private bool OpenHeadSelection(GUIButton button, Identifier tag, GUIListBox list, CharacterInfo info, Action<CharacterInfo.HeadPreset> switchHead) {
+    internal static bool OpenHeadSelection(GUIButton button, Identifier tag, GUIListBox list, CharacterInfo info, Action<CharacterInfo.HeadPreset> switchHead) {
         if(info.HeadSprite is null) {
             Barotrauma.DebugConsole.ThrowError("Tried to select a head when CharacterInfo.HeadSprite is null");
             return false;
