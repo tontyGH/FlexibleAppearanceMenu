@@ -23,8 +23,8 @@ public partial class FlexibleAppearanceMenu {
 
         // TODO: The idea is that eventually every setting goes in here and we just generate from this list
         // Getting this to work will take some elbow grease
-        foreach((Identifier identifier, CustomSetting setting) in MenuSettings._customSettings) {
-            setting.Build(identifier, content, info, instance, () => {
+        foreach(CustomSetting setting in MenuSettings.AllSettings) {
+            setting.Build(content, info, instance, () => {
                 instance.RecreateFrameContents();
                 info.RefreshHead();
                 instance.OnHeadSwitch(instance);
