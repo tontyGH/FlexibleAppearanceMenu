@@ -9,6 +9,7 @@ using System.Collections.Immutable;
 using FlexibleAppearanceMenu.Settings;
 using System.Collections;
 using Barotrauma.Plugins;
+using HarmonyLib;
 
 namespace LuaExtension;
 
@@ -17,34 +18,34 @@ public class Extension : IDependency<Plugin> {
 
     public static Identifier Identifier => "luaforbarotrauma".ToIdentifier();
     internal static IDebugConsole _debugConsole = null!;
-    private static IDebugConsole DebugConsole => _debugConsole ??= PluginServiceProvider.GetService<IDebugConsole>();
+    private static IDebugConsole DebugConsole => _debugConsole;
 
     Plugin _plugin = null!;
-    HashSet<Identifier> _registeredSettings = [];
-    LuaEventHandler _eventHandler = null!;
+    static HashSet<Identifier> _registeredSettings = [];
 
     public void Init(Plugin plugin) {
         _plugin = plugin;
         _debugConsole = Plugin.DebugConsole;
 
         UserData.RegisterType(typeof(MenuSettingsProxy));
-        _eventHandler = new();
-        _eventHandler.ReloadAllPackagesEvent += Reset;
 
-        DebugConsole.NewMessage("Initialized Lua extension!", LogColor);
+        LuaEventHandler.Patch();
+        LuaEventHandler.ReloadAllPackagesEvent += Reset;
+
+        DebugConsole.NewMessage("[LUA] Initialized extension!", LogColor);
     }
 
     public void Reset() {
-        DebugConsole.NewMessage("Lua configuration requested to be reset", LogColor);
+        DebugConsole.NewMessage("[LUA] Resetting...", LogColor);
         MenuSettings.RemoveSetting([.. _registeredSettings]);
     }
 
     public void Dispose() {
         Reset();
-        _eventHandler.Dispose();
-        _eventHandler = null!;
         UserData.UnregisterType(typeof(MenuSettingsProxy), true);
-        DebugConsole.NewMessage("Lua dependency disposed!", LogColor);
+        LuaEventHandler.Unpatch();
+
+        DebugConsole.NewMessage("[Lua] Disposed extension!", LogColor);
         _debugConsole = null!;
         _plugin = null!;
     }
@@ -52,25 +53,36 @@ public class Extension : IDependency<Plugin> {
     /// <summary>
     /// Instance dedicated to handling LuaCs events.
     /// </summary>
-    private class LuaEventHandler : IDisposable, IEventReloadAllPackages {
+    private static class LuaEventHandler {
+        internal const string PatchCategory = "__FLEXIBLELUAPATCHES";
+        private static Harmony Harmony = null!;
 
         public delegate void EventAction();
-        public event EventAction? ReloadAllPackagesEvent;
+        public static event EventAction? ReloadAllPackagesEvent;
 
-        public LuaEventHandler() {
-            LuaCsSetup.Instance.EventService.Subscribe<IEventReloadAllPackages>(this);
-            DebugConsole.NewMessage("Lua event handler loaded", LogColor);
+        internal static void Patch() {
+            Harmony = new(PatchCategory);
+
+            Harmony.Patch(
+                original: AccessTools.PropertySetter(typeof(LuaCsSetup), nameof(LuaCsSetup.CurrentRunState)), 
+                postfix: new HarmonyMethod(typeof(LuaEventHandler), nameof(__OnLuaRunStateChanged))
+            );
+
+            DebugConsole.NewMessage("[LUA] Events patched", LogColor);
         }
 
-        public void Dispose() {
-            LuaCsSetup.Instance.EventService.Unsubscribe<IEventReloadAllPackages>(this);
+        internal static void Unpatch() {
             ReloadAllPackagesEvent = null;
-            DebugConsole.NewMessage("Lua event handler disposed", LogColor);
+
+            Harmony.UnpatchSelf();
+            Harmony = null!;
+            DebugConsole.NewMessage("[LUA] Events unpatched", LogColor);
         }
 
-        // FIXME: This genuinely just refuses to run. I'm baffled by this
-        public void OnReloadAllPackages() {
-            ReloadAllPackagesEvent?.Invoke();
+        private static void __OnLuaRunStateChanged() {
+            if(LuaCsSetup.Instance.CurrentRunState <= RunState.Unloaded) {
+                ReloadAllPackagesEvent?.Invoke();
+            }
         }
     }
 
@@ -83,7 +95,11 @@ public class Extension : IDependency<Plugin> {
             bool isSelected(Identifier ident, CharacterInfo info, CharacterInfo.AppearanceCustomizationMenu instance) => WrapScriptCall<bool>(isSelectedClosure, ident, info, instance);
             bool onSelected(Identifier ident, CharacterInfo info, CharacterInfo.AppearanceCustomizationMenu instance) => WrapScriptCall<bool>(onSelectedClosure, ident, info, instance);
 
-            return MenuSettings.AddListSetting(settingLabel, options, getSprite, isSelected, onSelected);
+            bool result = MenuSettings.AddListSetting(settingLabel, options, getSprite, isSelected, onSelected);
+            if(result) {
+                _registeredSettings.Add(settingLabel);
+            }
+            return result; 
         }
 
         private static R? WrapScriptCall<R>(Closure func, params object[] args) {
@@ -94,6 +110,16 @@ public class Extension : IDependency<Plugin> {
                 LuaCsSetup.Instance.Logger.HandleException(e);
                 return default;
             }
+        }
+    }
+}
+
+// TODO
+[HarmonyPatch]
+file static class OnLuaRunStateChanged {
+    static void Postfix(ref RunState __result) {
+        if(__result is RunState.Unloaded) {
+            
         }
     }
 }
