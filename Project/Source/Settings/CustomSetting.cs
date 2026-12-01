@@ -131,6 +131,16 @@ public sealed class LabelSetting<T> : CustomSetting {
         OnSelected = onSelected;
     }
 
+    public override void Dispose()
+    {
+        GetValues = null!;
+        GetLabel = null!;
+        IsSelected = null!;
+        OnSelected = null!;
+
+        base.Dispose();
+    }
+
     public override GUIComponent? Build(GUIComponent parent, CharacterInfo info, AppearanceCustomizationMenu instance, Action refreshEvent) {
         GUIComponent menuCategory = UIBuilder.MenuCategory(GetCategoryLabel(info, instance), parent);
 
