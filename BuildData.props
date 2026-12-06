@@ -1,9 +1,11 @@
-<Project>
+﻿<Project>
   <PropertyGroup>
     <!-- 
     IMPORTANT: Don't make use of special (ie: spaces / : ; , \ < > ?) (periods "." are good) and non-english characters in the ModName.
      -->    
     <ModName>FlexibleAppearanceMenu</ModName>
+    <ModVersion>1.2.0</ModVersion>
+    <GameVersion>1.15.34.1</GameVersion>
     <RepositoryURL>https://github.com/tontyGH/FlexibleAppearanceMenu</RepositoryURL>
 
     <!-- 
@@ -12,6 +14,5 @@
      -->
     <UsePublicizedAssemblies>true</UsePublicizedAssemblies>
   </PropertyGroup>
-
   <Import Project="UserBuildData.props" />
 </Project>

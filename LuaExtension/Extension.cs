@@ -19,11 +19,9 @@ public class Extension : IDependency<Plugin> {
     internal static IDebugConsole _debugConsole = null!;
     private static IDebugConsole DebugConsole => _debugConsole;
 
-    Plugin _plugin = null!;
     static SettingsBundle _luaSettings = null!;
 
     public void Init(Plugin plugin) {
-        _plugin = plugin;
         _debugConsole = Plugin.DebugConsole;
 
         _luaSettings = MenuSettings.AddBundle("LuaSettings");
@@ -48,7 +46,6 @@ public class Extension : IDependency<Plugin> {
 
         DebugConsole.NewMessage("[Lua] Disposed extension!", LogColor);
         _debugConsole = null!;
-        _plugin = null!;
     }
 
     /// <summary>

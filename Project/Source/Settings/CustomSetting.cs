@@ -11,6 +11,8 @@ public abstract class CustomSetting : IDisposable {
 
     public Func<CharacterInfo, AppearanceCustomizationMenu,  Identifier> GetCategoryLabel;
 
+    private List<Action> _toUnsubscribe = [];
+
     public delegate IReadOnlyCollection<T> GetValuesHandler<T>(CharacterInfo characterInfo, AppearanceCustomizationMenu instance);
     public delegate bool IsSelectedHandler<T>(T userdata, CharacterInfo characterInfo, AppearanceCustomizationMenu instance, GUIComponent parent);
     public delegate bool OnSelectedHandler<T>(T userdata, CharacterInfo characterInfo, AppearanceCustomizationMenu instance, GUIComponent parent);
@@ -25,8 +27,25 @@ public abstract class CustomSetting : IDisposable {
 
     public abstract GUIComponent? Build(GUIComponent parent, CharacterInfo info, AppearanceCustomizationMenu instance, Action refreshEvent);
 
+    /// <remarks>
+    /// This exists because events are counted as hard references for the arguments, 
+    /// which can be devastating if the arguments are reference counted (like prefabs)
+    /// This is the cleanest solution that I could figure out.
+    /// </remarks>
+    protected void QueueUnsubscribe<T>(T obj, Action<T> handler) {
+        var weakRef = new WeakReference(obj);
+        _toUnsubscribe.Add(() => {
+            if(weakRef.Target is not null and T truke) {
+                handler(truke);
+            }
+        });
+    }
+
     public virtual void Dispose() {
        GC.SuppressFinalize(this); 
+       foreach(var unsubscription in _toUnsubscribe) {
+            unsubscription();
+        }
     }
 }
 
@@ -69,18 +88,22 @@ public sealed class ListSetting<T> : CustomSetting {
 
         var listCategory = UIBuilder.ListCategory(GetCategoryLabel(info, instance), parent);
         foreach(T value in Values) {
-            var button = UIBuilder.ListCategoryButton(value, listCategory);
+            var button = UIBuilder.ListCategoryButton(new WeakReference(value), listCategory);
             var sprite = GetSprite(value); 
             var image = new GUIImage(new(Vector2.One, button.RectTransform), sprite, true);
 
             button.Selected = IsSelected(value, info, instance, button);
-            button.OnClicked += (_,_) => {
+
+            GUIButton.OnClickedHandler handler;
+            button.OnClicked += handler = (_, _) => {
                 if(OnSelected(value, info, instance, button)) {
                     refreshEvent();
                 }
                 return false;
             };
+            QueueUnsubscribe(button, (btn) => btn.OnClicked -= handler);
         }
+
         return listCategory;
     }
 }
@@ -108,18 +131,31 @@ public sealed class LabelSetting<T> : CustomSetting {
         OnSelected = onSelected;
     }
 
+    public override void Dispose()
+    {
+        GetValues = null!;
+        GetLabel = null!;
+        IsSelected = null!;
+        OnSelected = null!;
+
+        base.Dispose();
+    }
+
     public override GUIComponent? Build(GUIComponent parent, CharacterInfo info, AppearanceCustomizationMenu instance, Action refreshEvent) {
         GUIComponent menuCategory = UIBuilder.MenuCategory(GetCategoryLabel(info, instance), parent);
 
         foreach(T value in GetValues(info, instance)) {
             GUIButton button = UIBuilder.MenuCategoryButton(GetLabel(value), menuCategory);
             button.Selected = IsSelected(value, info, instance, button);
-            button.OnClicked += (_,_) => {
+
+            GUIButton.OnClickedHandler handler; 
+            button.OnClicked += handler = (_,_) => {
                 if(OnSelected(value, info, instance, button)) {
                     refreshEvent();
                 }
                 return false;
             };
+            QueueUnsubscribe(button, (btn) => btn.OnClicked -= handler);
         }
 
         return menuCategory;
